@@ -3,10 +3,9 @@
   "description": "GitHub Action to expose slug values of branch/tag/version inside your GitHub workflow",
   "type": "module",
   "scripts": {
-    "lint": "",
     "fmt": "npx prettier --write ./*.{js,ts} ./src",
-    "build": "npx tsc --noEmit && npx rolldown -c rolldown.config.ts",
-    "test": ""
+    "test": "node --test \"src/**/*.test.ts\"",
+    "build": "npx tsc && npx rolldown -c rolldown.config.ts"
   },
   "repository": {
     "type": "git",
