@@ -26,7 +26,6 @@ type Output<T extends string | boolean | number> = {
  * MUTABLE object, values are set during the action run.
  */
 export const outputs: {
-  slug: Output<string>
   isBranch: Output<boolean>
   isTag: Output<boolean>
   branchName: Output<string>
@@ -40,8 +39,8 @@ export const outputs: {
   versionMinor: Output<number>
   versionPatch: Output<number>
   versionSemantic: Output<string>
+  slug: Output<string>
 } = {
-  slug: { name: 'slug', value: null, description: 'Slugged value of the "to-slug" input' },
   isBranch: { name: 'is-branch', value: false, description: 'Whether the workflow was triggered on a branch' },
   isTag: { name: 'is-tag', value: false, description: 'Whether the workflow was triggered on a tag' },
   branchName: { name: 'branch-name', value: null, description: 'Current branch name (branch builds)' },
@@ -50,9 +49,10 @@ export const outputs: {
   tagNameSlug: { name: 'tag-name-slug', value: null, description: 'Slugged current tag name (tag builds)' },
   commitHash: { name: 'commit-hash', value: null, description: 'Full commit SHA hash' },
   commitHashShort: { name: 'commit-hash-short', value: null, description: 'Short commit SHA hash' },
-  version: { name: 'version', value: null, description: 'Cleared and slugged version value' },
+  version: { name: 'version', value: null, description: 'Cleared and slugged version ([X.[.Y[.Z]]][-build])' },
   versionMajor: { name: 'version-major', value: 0, description: 'Major version number' },
   versionMinor: { name: 'version-minor', value: 0, description: 'Minor version number' },
   versionPatch: { name: 'version-patch', value: 0, description: 'Patch version number' },
-  versionSemantic: { name: 'version-semantic', value: null, description: 'Semantic version string' },
+  versionSemantic: { name: 'version-semantic', value: null, description: 'Semantic version string (X.Y.Z[-build])' },
+  slug: { name: 'slug', value: null, description: 'Slugged value of the "to-slug" input' },
 }

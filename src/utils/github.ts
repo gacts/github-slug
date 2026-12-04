@@ -237,8 +237,8 @@ export const commitHash = (): readonly [full: string, short: string] | null => {
  * @link https://docs.github.com/en/actions/using-workflows/workflow-commands-for-github-actions#setting-an-id-for-a-step
  */
 export const stepId = (): string | null => {
-  const act = getEnv('GITHUB_ACTION', context.action)
-  if (!act || act === '__self') {
+  const act = getEnv('GITHUB_ACTION', context.action)?.trim()
+  if (!act || act.toLowerCase() === '__self') {
     return null
   }
 
