@@ -1,12 +1,11 @@
 {
   "name": "github-slug",
   "description": "GitHub Action to expose slug values of branch/tag/version inside your GitHub workflow",
-  "main": "src/index.js",
   "type": "module",
   "scripts": {
-    "lint": "eslint --config package.json './src/**/*.js'",
-    "build": "ncc build src/index.js -o dist --minify --no-cache",
-    "test": "node --experimental-vm-modules node_modules/.bin/jest"
+    "fmt": "npx prettier --write ./*.{js,ts} ./src",
+    "test": "node --test \"src/**/*.test.ts\"",
+    "build": "npx tsc && npx rolldown -c rolldown.config.ts"
   },
   "repository": {
     "type": "git",
@@ -25,26 +24,14 @@
   "dependencies": {
     "@actions/core": "^3.0.1",
     "@actions/github": "^9.1.1",
-    "cli-table": "^0.3.11",
+    "cli-table3": "^0.6.5",
     "slugify": "^1.6.9"
   },
   "devDependencies": {
-    "@jest/globals": "^30.5.2",
-    "@vercel/ncc": "^0.45.0",
-    "eslint": "^8.57.0",
-    "jest": "^30.5.2"
-  },
-  "eslintConfig": {
-    "env": {
-      "es6": true,
-      "node": true
-    },
-    "extends": "eslint:recommended",
-    "parserOptions": {
-      "sourceType": "module",
-      "ecmaVersion": 2022
-    },
-    "rules": {}
+    "@types/node": "^26.6.11",
+    "prettier": "^3.10.1",
+    "rolldown": "^1.3.4",
+    "typescript": "^5.9.3"
   },
   "volta": {
     "node": "24"
