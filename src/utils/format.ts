@@ -71,7 +71,7 @@ export const formatVersion = ({
   }
 
   if (commitHash && commitHash.trim() !== '') {
-    const slugged = formatSlug(commitHash.trim().slice(0, 7)) // force short commit hash form
+    const slugged = formatSlug(commitHash.trim().slice(0, 7)) // force the short commit hash form
     const slug = slugged === '' ? unknown : slugged
 
     return {

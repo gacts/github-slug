@@ -5,7 +5,7 @@ import { stripVTControlCharacters } from 'node:util'
  * Compute per-column widths (including cell padding) so the table fits within `maxWidth`.
  */
 const fitColWidths = (head: Array<string>, rows: Array<Array<string>>, maxWidth: number): Array<number> => {
-  const minWidth = 10 // 8 chars content + 2 chars padding
+  const minWidth = 10 // 8 chars of content + 2 chars of padding
   const widths = head.map(() => 0)
 
   for (const row of [head, ...rows]) {

@@ -21,9 +21,9 @@ type Output<T extends string | boolean | number> = {
 }
 
 /**
- * Mirrors the OUTPUTS of the action from `action.yml` (keep it in sync!).
+ * Mirrors the OUTPUTS of the action from `action.yml` (keep them in sync!).
  *
- * MUTABLE object, values are set during the action run.
+ * MUTABLE object - values are set during the action run.
  */
 export const outputs: {
   isBranch: Output<boolean>
@@ -49,7 +49,7 @@ export const outputs: {
   tagNameSlug: { name: 'tag-name-slug', value: null, description: 'Slugged current tag name (tag builds)' },
   commitHash: { name: 'commit-hash', value: null, description: 'Full commit SHA hash' },
   commitHashShort: { name: 'commit-hash-short', value: null, description: 'Short commit SHA hash' },
-  version: { name: 'version', value: null, description: 'Cleared and slugged version ([X.[.Y[.Z]]][-build])' },
+  version: { name: 'version', value: null, description: 'Cleaned and slugged version ([X[.Y[.Z]]][-build])' },
   versionMajor: { name: 'version-major', value: 0, description: 'Major version number' },
   versionMinor: { name: 'version-minor', value: 0, description: 'Minor version number' },
   versionPatch: { name: 'version-patch', value: 0, description: 'Patch version number' },

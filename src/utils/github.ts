@@ -3,7 +3,7 @@ import { context } from '@actions/github'
 /**
  * Get the environment variable with the given name, or the fallback value if not set or empty.
  *
- * NOTE: Whitespaces are NOT trimmed, but env vars with only whitespace are considered empty.
+ * NOTE: Whitespace is NOT trimmed, but env vars with only whitespace are considered empty.
  */
 const getEnv = (name: string, fallback: string | null = null): string | null => {
   const v = process.env[name]
@@ -77,7 +77,7 @@ const getRef = (): string | null => {
 }
 
 /**
- * Workflow was triggered by a `delete` event?
+ * Was the workflow triggered by a `delete` event?
  *
  * @link https://github.com/gacts/github-slug/issues/49
  * @link https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#delete
@@ -92,7 +92,7 @@ const isEventNameDelete = (): boolean => {
 }
 
 /**
- * Workflow was triggered on a branch?
+ * Was the workflow triggered on a branch?
  */
 export const isOnBranch = (): boolean => {
   if (getRefType() === 'branch') {
@@ -116,7 +116,7 @@ export const isOnBranch = (): boolean => {
 }
 
 /**
- * Workflow was triggered on a tag?
+ * Was the workflow triggered on a tag?
  */
 export const isOnTag = (): boolean => {
   if (getRefType() === 'tag') {
@@ -139,11 +139,11 @@ export const isOnTag = (): boolean => {
 }
 
 /**
- * Returns the current branch name (raw, un-slugged), or null if not on a branch.
+ * Returns the current branch name (raw, unslugged), or null if not on a branch.
  */
 export const currentBranch = (): string | null => {
-  // delete event carries the removed ref in the payload, not GITHUB_REF.
-  // fix for the issue https://github.com/gacts/github-slug/issues/49
+  // the delete event carries the removed ref in the payload, not GITHUB_REF.
+  // fix for issue https://github.com/gacts/github-slug/issues/49
   if (isEventNameDelete()) {
     const ref = context.payload.ref
     if (typeof ref === 'string') {
@@ -167,7 +167,7 @@ export const currentBranch = (): string | null => {
     const branchName = parts
       .slice(2) // drop the first two parts
       .filter((s) => s.trim().length > 0) // drop empty parts
-      .join('/') // combine parts back
+      .join('/') // recombine the remaining parts
       .trim()
     if (branchName) {
       return branchName
@@ -178,7 +178,7 @@ export const currentBranch = (): string | null => {
 }
 
 /**
- * Returns current tag name, or null if not on a tag.
+ * Returns the current tag name, or null if not on a tag.
  */
 export const currentTag = (): string | null => {
   const ref = getRef()
@@ -191,7 +191,7 @@ export const currentTag = (): string | null => {
     const tagName = parts
       .slice(2) // drop the first two parts
       .filter((s) => s.trim().length > 0) // drop empty parts
-      .join('/') // combine parts back
+      .join('/') // recombine the remaining parts
       .trim()
     if (tagName) {
       return tagName
@@ -227,7 +227,7 @@ export const commitHash = (): readonly [full: string, short: string] | null => {
  * Returns the current step id, suitable for `steps.<id>.outputs.*` references, or null when no user-defined id
  * is available.
  *
- * GITHUB_ACTION carries the step id (e.g. `slug` for a step declared with `id: slug`). When no explicit id is set
+ * GITHUB_ACTION carries the step id (e.g. `slug` for a step declared with `id: slug`). When no explicit id is set,
  * the runner substitutes a synthetic value, and two of those are rejected here so the usage hint printed to the
  * log never renders a bogus reference:
  * - `__self` - a composite action that references itself (`uses: ./`)

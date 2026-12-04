@@ -2,7 +2,7 @@
 # docs: https://docs.github.com/en/actions/creating-actions/metadata-syntax-for-github-actions
 
 name: GitHub slug
-description: GitHub Action to expose slug values of branch/tag/version inside your GitHub workflow
+description: Exposes safe slugs, versions, and ref metadata to your workflow
 
 inputs:
   to-slug:
@@ -11,50 +11,51 @@ inputs:
 
 outputs:
   slug:
-    description: A slugged version of "to-slug" input (string)
+    description: A slugged version of the "to-slug" input (string)
 
   is-branch:
-    description: The workflow was triggered on a branch ("true"|"false")
+    description: The workflow was triggered on a branch (bool)
 
   is-tag:
-    description: The workflow was triggered on a tag ("true"|"false")
+    description: The workflow was triggered on a tag (bool)
 
   branch-name:
-    description: Current branch name ("feature/Fix-Something" for example; only for runs on a branch)
+    description: Current branch name (e.g. "feature/Fix-Something"), only for runs on a branch (string)
 
   branch-name-slug:
-    description: A slugged version of "branch-name" ("feature-fix-something" for example; only for runs on a branch)
+    description: A slugged version of "branch-name" (e.g. "feature-fix-something"), only for runs on a branch (string)
 
   tag-name:
-    description: Current tag name ("Any-Tag" or "v1.2.3" for example; only for runs on tags)
+    description: Current tag name (e.g. "Any-Tag", "v1.2.3"), only for runs on a tag (string)
 
   tag-name-slug:
-    description: A slugged version of "tag-name" ("any-tag" or "v1.2.3" for example; only for runs on a tag)
+    description: A slugged version of "tag-name" (e.g. "any-tag", "v1.2.3"), only for runs on a tag (string)
 
   commit-hash:
-    description: The commit SHA hash that triggered the workflow ("ffac537e6cbbf934b08745a378932722df287a53" for example)
+    description: The commit SHA hash that triggered the workflow, e.g. "ffac537e6cbbf934b08745a378932722df287a53" (string)
 
   commit-hash-short:
-    description: Short (7 first characters) commit SHA hash ("ffac537" for example)
+    description: Short (first 7 characters) commit SHA hash, e.g. "ffac537" (string)
 
   version:
     description: |
-      Cleared and slugged version value ("1.2.3-anything-else" for example). Prefix "v|ver|version" will be rejected.
-      Available for builds on branches and tags (always non-empty)
+      Cleaned and slugged version value (e.g. "1.2.3-anything-else") in the form of
+      "[MAJOR[.MINOR[.PATCH]]][-tag-suffix-or-branch-name-slug]".
+      The "v|ver|version" prefix is stripped. Available on all runs, always non-empty (string)
 
   version-major:
-    description: Major version ("0" by default, "3" while build on tag/branch "3.02.998")
+    description: Major version, 0 by default (number)
 
   version-minor:
-    description: Minor version ("0" by default, "2" while build on tag/branch "3.02.998")
+    description: Minor version, 0 by default (number)
 
   version-patch:
-    description: Patch version ("0" by default, "998" while build on tag/branch "3.02.998")
+    description: Patch version, 0 by default (number)
 
   version-semantic:
     description: |
-      Semantic version value in format "MAJOR.MINOR.PATCH(-tag-suffix-or-branch-name)". Prefix "v|ver|version" will
-      be rejected. Available for builds on branches and tags (always non-empty)
+      Semantic version value in the form of "MAJOR.MINOR.PATCH[-tag-suffix-or-branch-name-slug]".
+      The "v|ver|version" prefix is stripped. Available on all runs, always non-empty (string)
 
 runs:
   using: node24

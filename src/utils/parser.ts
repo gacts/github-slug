@@ -43,7 +43,7 @@ export const parseVersion = (
   tail: string | null
 } | null => {
   const clear = version
-    // drop whitespaces from both ends of the string
+    // drop whitespace from both ends of the string
     .trim()
     // drop leading "version" prefixes
     .replace(/^(?:version|ver|v)[._\s-]?(?=\d)/i, '')
