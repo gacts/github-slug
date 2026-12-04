@@ -11,7 +11,7 @@ const getEnv = (name: string, fallback: string | null = null): string | null => 
     return fallback
   }
 
-  if (v.trim().length !== 0) {
+  if (v.trim() !== '') {
     return v
   }
 
@@ -92,9 +92,40 @@ const isEventNameDelete = (): boolean => {
 }
 
 /**
+ * Resolves the branch or tag that a ref-lifecycle event (`delete`, `create`) acted on.
+ *
+ * These events do NOT carry the affected ref in `GITHUB_REF`/`GITHUB_REF_TYPE` — those point to the
+ * repository's default branch. The affected ref lives in the webhook payload instead: `payload.ref`
+ * holds the **bare name** (e.g. `feature/foo` or `v1.2.3`, with no `refs/...` prefix) and
+ * `payload.ref_type` tells whether it is a `branch` or a `tag`.
+ *
+ * @returns a `[type, name]` tuple (name is the bare ref name), or null when no usable ref is present.
+ * @link https://github.com/gacts/github-slug/issues/49
+ */
+const getPayloadRefInfo = (): readonly [type: 'tag' | 'branch', name: string] | null => {
+  const refType = context.payload.ref_type
+  if (typeof refType !== 'string') {
+    return null
+  }
+
+  const refName = context.payload.ref
+  if (typeof refName !== 'string' || refName.trim() === '') {
+    return null
+  }
+
+  return [refType.trim().toLowerCase() === 'tag' ? 'tag' : 'branch', refName]
+}
+
+/**
  * Was the workflow triggered on a branch?
  */
 export const isOnBranch = (): boolean => {
+  // delete events never expose the affected ref via GITHUB_REF/REF_TYPE (those name the default
+  // branch), so trust the payload alone to tell a branch from a tag. (issue #49)
+  if (isEventNameDelete()) {
+    return getPayloadRefInfo()?.[0] === 'branch'
+  }
+
   if (getRefType() === 'branch') {
     return true
   }
@@ -106,10 +137,16 @@ export const isOnBranch = (): boolean => {
       return false
     }
 
-    const type = parts[1].trim().toLowerCase()
-    if (type === 'heads' || type === 'pull') {
-      return true
+    if (parts[0].trim().toLowerCase() !== 'refs') {
+      return false
     }
+
+    const type = parts[1].trim().toLowerCase()
+    if (type !== 'heads' && type !== 'pull') {
+      return false
+    }
+
+    return parts.slice(2).some((s) => !!s.trim())
   }
 
   return false
@@ -119,6 +156,11 @@ export const isOnBranch = (): boolean => {
  * Was the workflow triggered on a tag?
  */
 export const isOnTag = (): boolean => {
+  // see isOnBranch: delete events are resolved from the payload only. (issue #49)
+  if (isEventNameDelete()) {
+    return getPayloadRefInfo()?.[0] === 'tag'
+  }
+
   if (getRefType() === 'tag') {
     return true
   }
@@ -130,9 +172,15 @@ export const isOnTag = (): boolean => {
       return false
     }
 
-    if (parts[1].trim().toLowerCase() === 'tags') {
-      return true
+    if (parts[0].trim().toLowerCase() !== 'refs') {
+      return false
     }
+
+    if (parts[1].trim().toLowerCase() !== 'tags') {
+      return false
+    }
+
+    return parts.slice(2).some((s) => !!s.trim())
   }
 
   return false
@@ -142,13 +190,12 @@ export const isOnTag = (): boolean => {
  * Returns the current branch name (raw, unslugged), or null if not on a branch.
  */
 export const currentBranch = (): string | null => {
-  // the delete event carries the removed ref in the payload, not GITHUB_REF.
-  // fix for issue https://github.com/gacts/github-slug/issues/49
+  // delete events carry the removed ref in the payload, not GITHUB_REF (which names the default
+  // branch). Trust the payload exclusively and never fall back to GITHUB_REF. (issue #49)
   if (isEventNameDelete()) {
-    const ref = context.payload.ref
-    if (typeof ref === 'string') {
-      return ref.trim()
-    }
+    const refInfo = getPayloadRefInfo()
+
+    return refInfo?.[0] === 'branch' ? refInfo[1].trim() : null
   }
 
   // pull_request events expose the source branch here
@@ -164,9 +211,18 @@ export const currentBranch = (): string | null => {
       return null
     }
 
+    if (parts[0].trim().toLowerCase() !== 'refs') {
+      return null
+    }
+
+    const type = parts[1].trim().toLowerCase()
+    if (type !== 'heads' && type !== 'pull') {
+      return null
+    }
+
     const branchName = parts
       .slice(2) // drop the first two parts
-      .filter((s) => s.trim().length > 0) // drop empty parts
+      .filter((s) => !!s.trim()) // drop empty parts
       .join('/') // recombine the remaining parts
       .trim()
     if (branchName) {
@@ -181,6 +237,14 @@ export const currentBranch = (): string | null => {
  * Returns the current tag name, or null if not on a tag.
  */
 export const currentTag = (): string | null => {
+  // delete events carry the removed ref in the payload, not GITHUB_REF (which names the default
+  // branch). Trust the payload exclusively and never fall back to GITHUB_REF. (issue #49)
+  if (isEventNameDelete()) {
+    const refInfo = getPayloadRefInfo()
+
+    return refInfo?.[0] === 'tag' ? refInfo[1].trim() : null
+  }
+
   const ref = getRef()
   if (ref) {
     const parts = ref.split('/') // [ 'refs', 'tags', 'v1.2.3' ]
@@ -188,9 +252,17 @@ export const currentTag = (): string | null => {
       return null
     }
 
+    if (parts[0].trim().toLowerCase() !== 'refs') {
+      return null
+    }
+
+    if (parts[1].trim().toLowerCase() !== 'tags') {
+      return null
+    }
+
     const tagName = parts
       .slice(2) // drop the first two parts
-      .filter((s) => s.trim().length > 0) // drop empty parts
+      .filter((s) => !!s.trim()) // drop empty parts
       .join('/') // recombine the remaining parts
       .trim()
     if (tagName) {
@@ -227,22 +299,18 @@ export const commitHash = (): readonly [full: string, short: string] | null => {
  * Returns the current step id, suitable for `steps.<id>.outputs.*` references, or null when no user-defined id
  * is available.
  *
- * GITHUB_ACTION carries the step id (e.g. `slug` for a step declared with `id: slug`). When no explicit id is set,
- * the runner substitutes a synthetic value, and two of those are rejected here so the usage hint printed to the
- * log never renders a bogus reference:
- * - `__self` - a composite action that references itself (`uses: ./`)
- * - a purely numeric id (e.g. `0`, `12`) assigned to anonymous steps
+ * GITHUB_ACTION carries the step id (e.g. `slug` for a step declared with `id: slug`). When no explicit id is set
+ * or the id is not usable in `steps.<id>.outputs.*` dot-notation, null is returned so the usage hint printed to the
+ * log never renders an invalid reference:
+ * - `__`-prefixed ids (e.g. `__self`, `__run`, `__<owner>_<repo>`) generated by the runner
+ * - ids not matching GitHub Actions property-dereference syntax (`[a-zA-Z_][a-zA-Z0-9_-]*`, e.g. `0`, `1-slug`)
  *
  * @link https://docs.github.com/en/actions/reference/workflows-and-actions/variables
  * @link https://docs.github.com/en/actions/using-workflows/workflow-commands-for-github-actions#setting-an-id-for-a-step
  */
 export const stepId = (): string | null => {
   const act = getEnv('GITHUB_ACTION', context.action)?.trim()
-  if (!act || act.toLowerCase() === '__self') {
-    return null
-  }
-
-  if (!Number.isNaN(parseFloat(act))) {
+  if (!act || act.startsWith('__') || !/^[a-zA-Z_][a-zA-Z0-9_-]*$/.test(act)) {
     return null
   }
 
