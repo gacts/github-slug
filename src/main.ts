@@ -1,8 +1,8 @@
 import { info, setFailed, setOutput } from '@actions/core'
-import { inputs, outputs } from './action'
-import { formatSlug, formatVersion } from './utils/format'
-import { commitHash, currentBranch, currentTag, isOnBranch, isOnTag, stepId } from './utils/github'
-import { renderTable } from './utils/table'
+import { inputs, outputs } from './action.ts'
+import { formatSlug, formatVersion } from './utils/format.ts'
+import { commitHash, currentBranch, currentTag, isOnBranch, isOnTag, stepId } from './utils/github.ts'
+import { renderTable } from './utils/table.ts'
 
 try {
   const [isBranch, branchName] = [isOnBranch(), currentBranch()]
