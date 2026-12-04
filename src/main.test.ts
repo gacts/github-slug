@@ -3,7 +3,17 @@ import { describe, test } from 'node:test'
 
 describe('main', () => {
   test('runs action, sets outputs, and prints summary table', async (t) => {
-    const envKeys = ['GITHUB_OUTPUT', 'GITHUB_REF', 'GITHUB_REF_TYPE', 'GITHUB_SHA', 'INPUT_TO-SLUG'] as const
+    const envKeys = [
+      'GITHUB_ACTION',
+      'GITHUB_EVENT_NAME',
+      'GITHUB_EVENT_PATH',
+      'GITHUB_HEAD_REF',
+      'GITHUB_OUTPUT',
+      'GITHUB_REF',
+      'GITHUB_REF_TYPE',
+      'GITHUB_SHA',
+      'INPUT_TO-SLUG',
+    ] as const
     const savedEnv = Object.fromEntries(envKeys.map((key) => [key, process.env[key]]))
 
     t.after(() => {
@@ -16,7 +26,10 @@ describe('main', () => {
       }
     })
 
-    delete process.env.GITHUB_OUTPUT
+    for (const key of envKeys) {
+      delete process.env[key]
+    }
+
     process.env.GITHUB_REF = 'refs/heads/main'
     process.env.GITHUB_REF_TYPE = 'branch'
     process.env.GITHUB_SHA = 'ffac537e6cbbf934b08745a378932722df287a53'
