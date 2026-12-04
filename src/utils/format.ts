@@ -1,5 +1,5 @@
 import slugify from 'slugify'
-import { parseVersion } from './parser'
+import { parseVersion } from './parser.ts'
 
 const SLUG_REGEX = /[._/()#+]/g
 
